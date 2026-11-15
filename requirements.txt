@@ -1,0 +1,9 @@
+# FrameFlow AI — 基础层依赖（阶段 1~4）
+# Python 3.12 / Windows 10-11
+PySide6>=6.7,<7          # 桌面 GUI（阶段 1）
+psutil>=5.9              # CPU/内存监控（阶段 4）
+nvidia-ml-py>=12.535     # NVIDIA GPU/显存监控，import pynvml（阶段 4）
+numpy>=1.26              # 帧缓冲/引擎数据结构（阶段 3 流水线起）
+
+# 打包（阶段 6）：pyinstaller>=6 随构建脚本临时安装
+# AI 层依赖见 requirements-ai.txt（阶段 5 才安装，避免 2.5GB+ 无谓下载）

@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "updated": "2026-11-15",
+  "comment": "内置模型注册表：数据来源为 D:\\Video Models\\MANIFEST.md 的实测值。阶段 5 将加入下载器与完整校验。",
+  "models": [
+    {
+      "id": "realesrgan-x4plus",
+      "name": "Real-ESRGAN x4plus",
+      "display_type": "通用超分（首发）",
+      "version": "v0.1.0",
+      "engine": "realesrgan-engine",
+      "arch": "RRDBNet_x4",
+      "license": "BSD-3-Clause",
+      "availability": "registry",
+      "capability": "per_frame_x4",
+      "vram_gb": { "1080p": 1.5 },
+      "files": [
+        {
+          "path": "RealESRGAN_x4plus.pth",
+          "size": 67040989,
+          "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1",
+          "source": "github:xinntao/Real-ESRGAN@v0.1.0"
+        }
+      ],
+      "notes": "实拍/游戏录屏通用 4x 超分；4GB 显存按分块推理。逐帧处理，快速运动可能有轻微闪烁。"
+    },
+    {
+      "id": "realesr-animevideov3",
+      "name": "Real-ESRGAN AnimeVideo v3",
+      "display_type": "动漫视频超分（首发）",
+      "version": "v0.2.5.0",
+      "engine": "realesrgan-engine",
+      "arch": "SRVGGNetCompact_video",
+      "license": "BSD-3-Clause",
+      "availability": "registry",
+      "capability": "per_frame_x2_x3_x4",
+      "vram_gb": { "1080p": 0.6 },
+      "files": [
+        {
+          "path": "realesr-animevideov3.pth",
+          "size": 2504012,
+          "sha256": "b8a8376811077954d82ca3fcf476f1ac3da3e8a68a4f4d71363008000a18b75d",
+          "source": "github:xinntao/Real-ESRGAN@v0.2.5.0"
+        }
+      ],
+      "notes": "动漫/二次元视频专用档，速度约为 x4plus 的十倍，支持 x2/x3/x4。"
+    },
+    {
+      "id": "realesr-general-x4v3",
+      "name": "Real-ESRGAN General x4v3",
+      "display_type": "通用快速档 + 降噪",
+      "version": "v0.2.5.0",
+      "engine": "realesrgan-engine",
+      "arch": "SRVGGNetCompact",
+      "license": "BSD-3-Clause",
+      "availability": "registry",
+      "capability": "per_frame_x1_to_x4_denoise",
+      "vram_gb": { "1080p": 0.6 },
+      "files": [
+        {
+          "path": "realesr-general-x4v3.pth",
+          "size": 4885111,
+          "sha256": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292",
+          "source": "github:xinntao/Real-ESRGAN@v0.2.5.0"
+        },
+        {
+          "path": "realesr-general-wdn-x4v3.pth",
+          "size": 4885111,
+          "sha256": "1641f8c4464b9f097c9fdda5589273713f67cf59f3d909e0bd688f0cee269dca",
+          "source": "github:xinntao/Real-ESRGAN@v0.2.5.0"
+        }
+      ],
+      "notes": "主模型 + 降噪伴生模型：设置中的“去噪强度”按两模型权重插值。"
+    },
+    {
+      "id": "rife-v4.26",
+      "name": "RIFE v4.26",
+      "display_type": "视频插帧（首发）",
+      "version": "v4.26",
+      "engine": "rife-engine",
+      "arch": "IFNet_v4.26",
+      "license": "MIT（原始权重）",
+      "availability": "registry",
+      "capability": "temporal_x2_to_x5_ensemble",
+      "vram_gb": { "1080p_fp16": 1.2, "720p_fp16": 0.8 },
+      "files": [
+        {
+          "path": "rife_v4.26.safetensors",
+          "size": 22674688,
+          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
+          "source": "modelscope:Comfy-Org/Frame-Interpolation"
+        }
+      ],
+      "notes": "任意倍率插帧（60→120 等 ×2 场景最稳）；高倍率建议开启 ensemble。"
+    },
+    {
+      "id": "4x-ultrasharp",
+      "name": "4x-UltraSharp",
+      "display_type": "社区通用超分",
+      "version": "4x",
+      "engine": "realesrgan-engine",
+      "arch": "RRDBNet_x4",
+      "license": "MIT（以 Kim2091 原仓库为准）",
+      "availability": "registry",
+      "capability": "per_frame_x4",
+      "vram_gb": { "1080p": 1.5 },
+      "files": [
+        {
+          "path": "4x-UltraSharp.pth",
+          "size": 66961958,
+          "sha256": "a5812231fc936b42af08a5edba784195495d303d5b3248c24489ef0c4021fe01",
+          "source": "modelscope:XiangZL0/4x-UltraSharp"
+        }
+      ],
+      "notes": "与 Real-ESRGAN 引擎同架构，零代码接入；验证注册表热插拔能力。"
+    },
+    {
+      "id": "basicvsr-plusplus",
+      "name": "BasicVSR++ REDS4",
+      "display_type": "视频时序超分（规划中）",
+      "version": "c64n7_600k_reds4",
+      "engine": "basicvsrpp-engine",
+      "arch": "BasicVSRPP_x4",
+      "license": "Apache-2.0",
+      "availability": "registry",
+      "capability": "sequence_x4_temporal",
+      "vram_gb": { "1080p": 3.0 },
+      "files": [
+        {
+          "path": "basicvsr_plusplus_c64n7_8x1_600k_reds4-db622b2f.pth",
+          "size": 29349005,
+          "sha256": "db622b2fd4caae0a4c63ab5e54f1cfef7a62a0f3b8ad101aba2eae068d928549",
+          "source": "download.openmmlab.com"
+        },
+        {
+          "path": "spynet_20210409-c6c1bd09.pth",
+          "size": 5770988,
+          "sha256": "c6c1bd09b52d05ba17f3e701f549d6faf5e314aabce8ae462c1c171a8d6c4914",
+          "source": "download.openmmlab.com"
+        }
+      ],
+      "notes": "循环网络跨帧传播，解决逐帧超分闪烁；引擎未实现，接入前按序列滑窗处理。"
+    },
+    {
+      "id": "amt",
+      "name": "AMT",
+      "display_type": "视频插帧（备选·未获取）",
+      "version": "S/M/L",
+      "engine": "amt-engine",
+      "arch": "AMT",
+      "license": "CC BY-NC-SA 4.0（禁止商用）",
+      "availability": "not-downloaded",
+      "capability": "temporal_x2_to_x5",
+      "vram_gb": {},
+      "files": [
+        {
+          "path": "amt-s.pth",
+          "size": 12038359,
+          "sha256": "07e7e03405c213fe4405678db9b42d05671e48c56faf6a441b99bb0047d3cf77",
+          "source": "huggingface:lalala125/AMT（当前网络不可达）"
+        },
+        {
+          "path": "amt-g.pth",
+          "size": 122649595,
+          "sha256": "a39af8744e8e6db16ebd29cb3dd09596fae38f360d8bb024288b3fe468256d07",
+          "source": "huggingface:lalala125/AMT（当前网络不可达）"
+        },
+        {
+          "path": "amt-l.pth",
+          "size": 51816419,
+          "sha256": "985a3569f6e9e27d1a45a96ed02518cff9cf5cbee49c88193a84afbd8cf264f3",
+          "source": "huggingface:lalala125/AMT（当前网络不可达）"
+        }
+      ],
+      "notes": "许可证禁止商用，且官方渠道当前不可达；仅作为个人评估备选，不进入软件首发。"
+    },
+    {
+      "id": "rife-tensorrt",
+      "name": "RIFE TensorRT（本机编译）",
+      "display_type": "插帧加速形态（阶段 6）",
+      "version": "v4.26-trt",
+      "engine": "rife-trt-engine",
+      "arch": "IFNet_v4.26_TRT",
+      "license": "MIT（原始权重）",
+      "availability": "build-local",
+      "capability": "temporal_x2_to_x5_tensorrt",
+      "vram_gb": { "1080p_fp16": 1.0 },
+      "files": [
+        {
+          "path": "engines/rife_v4.26.engine",
+          "size": 0,
+          "sha256": "",
+          "source": "本机由 rife-v4.26 导出编译（与显卡/TRT 版本绑定，不分发）"
+        }
+      ],
+      "notes": "TRT engine 必须在目标 GPU 上编译；阶段 6 从 rife-v4.26 权重自行导出。提速约 3~5 倍。"
+    }
+  ]
+}

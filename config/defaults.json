@@ -1,0 +1,34 @@
+{
+  "app": {
+    "language": "zh-CN"
+  },
+  "appearance": {
+    "theme": "light"
+  },
+  "output": {
+    "directory": "",
+    "filename": "enhanced",
+    "format": "mp4",
+    "codec": "libx264",
+    "quality_crf": 18,
+    "audio_keep": true,
+    "overwrite": false
+  },
+  "models": {
+    "directory": ""
+  },
+  "ffmpeg": {
+    "custom_path": ""
+  },
+  "task": {
+    "temp_directory": "",
+    "auto_clean_temp": true
+  },
+  "gpu": {
+    "device": "auto",
+    "vram_strategy": "conservative"
+  },
+  "log": {
+    "level": "INFO"
+  }
+}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+logs/*.log*
+output/*
+!output/.gitkeep
+*.spec
+dist/
+build/
+# FFmpeg 静态二进制不入库（约 145MB，获取通道见 README 与 bin/ffmpeg/README.md）
+bin/ffmpeg/*.exe
+*.egg-info/
+.pytest_cache/

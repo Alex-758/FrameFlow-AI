@@ -1,0 +1,11 @@
+# FrameFlow AI — AI 层依赖（阶段 5 起才安装；当前仅为占位清单，不要现在安装）
+#
+# 注意：torch 的 CUDA 版 Windows wheel 不在 PyPI，需从官方索引安装：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu12x
+# 国内可使用阿里云 pytorch-wheels 镜像加速。打包架构采用“主程序不含 AI 运行时”，
+# 运行时按需引导安装（见阶段 6 方案）。
+#
+# torch>=2.4                # 阶段 5：Real-ESRGAN / RIFE 推理
+# safetensors>=0.4          # 阶段 5：权重加载
+# onnxruntime-directml      # 阶段 5/6：轻量推理路线候选（无需 CUDA，N/A/I 卡通吃）
+# onnxruntime-gpu           # 阶段 5/6：NVIDIA CUDA 路线候选
