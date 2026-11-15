@@ -49,6 +49,7 @@ class ProcessPage(QWidget):
         enhance_group = QGroupBox(self.tr("③ 画质增强设置"))
         enhance_layout = QVBoxLayout(enhance_group)
         self._enhance = EnhancementPanel()
+        self._enhance.bind(app_context)
         enhance_layout.addWidget(self._enhance)
 
         output_group = QGroupBox(self.tr("④ 输出设置"))
@@ -83,6 +84,7 @@ class ProcessPage(QWidget):
         self._import_card.video_selected.connect(self._on_video_selected)
         self._import_card.video_cleared.connect(self._on_video_cleared)
         self._enhance.engine_changed.connect(self._update_controls)
+        self._enhance.mode_combo.currentIndexChanged.connect(self._update_controls)
         self._task_panel.start_requested.connect(self._start_task)
         self._task_panel.pause_requested.connect(self._ctx.task_manager.pause)
         self._task_panel.resume_requested.connect(self._ctx.task_manager.resume)
@@ -124,22 +126,21 @@ class ProcessPage(QWidget):
         engine_id = self._enhance.selected_engine_id()
         if info is None or not engine_id:
             return
-        engine = self._ctx.engine_registry.get(engine_id)
-        if engine is None:
-            QMessageBox.warning(self, self.tr("无法开始任务"), self.tr("所选引擎不可用"))
-            return
-        if self._enhance.is_chain_mode():
-            QMessageBox.warning(
-                self, self.tr("暂不支持"), self.tr("引擎链（超分+插帧）将在阶段 5 启用")
-            )
-            return
-
         settings = self._ctx.settings
+        engine_params: dict = {}
+        scale = self._enhance.current_scale()
+        if scale:
+            engine_params["scale"] = scale
+        denoise = self._enhance.current_denoise()
+        if denoise is not None:
+            engine_params["denoise_strength"] = denoise
+        engine_params["multiplier"] = self._enhance.current_multiplier()
+
         spec = TaskSpec(
             task_id=make_task_id(),
             name=info.path.name,
             source=info.path,
-            output_path=self._output_panel.build_output_path(info.path),
+            output_path=self._output_panel.build_output_path(info.path, scale_hint=scale),
             width=info.width,
             height=info.height,
             fps_str=info.fps_str or "30",
@@ -147,17 +148,39 @@ class ProcessPage(QWidget):
             duration_s=info.duration_s,
             source_size_bytes=info.size_bytes,
             source_audio_codec=info.audio_streams[0].codec if info.has_audio else "",
-            engine_id=engine.engine_id,
+            engine_id=engine_id,
             vcodec=settings.get_str("output.codec", "libx264"),
             crf=settings.get_int("output.quality_crf", 18),
             audio_keep=settings.get_bool("output.audio_keep", True),
             overwrite=settings.get_bool("output.overwrite", False),
+            engine_params=engine_params,
         )
         try:
-            self._ctx.task_manager.submit(spec, engine)
+            if self._enhance.is_chain_mode():
+                sr_id = self._enhance.selected_engine_id_for_chain()
+                if not sr_id:
+                    QMessageBox.warning(
+                        self, self.tr("无法开始任务"),
+                        self.tr("引擎链需先选择一个超分类引擎（再自动接插帧）"),
+                    )
+                    return
+                sr_engine = self._ctx.engine_registry.get(sr_id)
+                rife_engine = self._ctx.engine_registry.get("rife-v4.26")
+                if sr_engine is None or rife_engine is None:
+                    if self.isVisible():
+                        QMessageBox.warning(self, self.tr("无法开始任务"), self.tr("链式引擎未就绪"))
+                    return
+                self._ctx.task_manager.submit_chain(spec, sr_engine, rife_engine)
+            else:
+                engine = self._ctx.engine_registry.get(engine_id)
+                if engine is None:
+                    QMessageBox.warning(self, self.tr("无法开始任务"), self.tr("所选引擎不可用"))
+                    return
+                self._ctx.task_manager.submit(spec, engine)
         except FrameFlowError as exc:
             log.warning("任务提交被拒绝：%s | %s", exc.user_message, exc.detail)
-            QMessageBox.warning(self, self.tr("无法开始任务"), exc.user_message)
+            if self.isVisible():  # 离屏测试不弹模态框
+                QMessageBox.warning(self, self.tr("无法开始任务"), exc.user_message)
             return
         self._task_panel.set_output_path(spec.output_path)
         self._update_controls()
@@ -184,11 +207,16 @@ class ProcessPage(QWidget):
                 self.tr("输出文件：") + human_size(output_path.stat().st_size)
                 + self.tr(" · 完整性校验已通过")
             )
-            QMessageBox.information(
-                self, self.tr("任务完成"), self.tr(f"{message}\n输出：{output_path}")
-            )
+            if self.isVisible():  # 离屏/无窗口场景不弹模态框（会阻塞事件循环）
+                QMessageBox.information(
+                    self, self.tr("任务完成"), self.tr(f"{message}\n输出：{output_path}")
+                )
+            else:
+                log.info("任务完成：%s → %s", message, output_path)
         elif status == "failed":
-            QMessageBox.warning(self, self.tr("任务失败"), message)
+            log.warning("任务失败提示：%s", message)
+            if self.isVisible():
+                QMessageBox.warning(self, self.tr("任务失败"), message)
         elif status == "cancelled":
             self._output_panel.reset_estimate()
         self._update_controls()

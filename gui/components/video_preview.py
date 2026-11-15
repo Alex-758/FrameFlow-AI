@@ -134,6 +134,11 @@ class VideoPreview(QWidget):
             widget.setEnabled(True)
         self._player.play()
 
+    def stop_and_release(self) -> None:
+        """彻底停播并释放媒体句柄（窗口关闭时调用，避免占用源文件）。"""
+        self._player.stop()
+        self._player.setSource(QUrl())
+
     def clear(self) -> None:
         self._player.stop()
         self._player.setSource(QUrl())

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 
 def main() -> int:
@@ -19,6 +20,17 @@ def main() -> int:
     app.setApplicationDisplayName("FrameFlow AI")
     app.setOrganizationName("FrameFlowAI")
     app.setFont(QFont("Microsoft YaHei UI", 9))
+
+    # 应用图标（assets/icon.png；打包后随包分发）
+    from PySide6.QtGui import QIcon
+
+    if getattr(sys, "frozen", False):
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        icon_path = base / "assets" / "icon.png"
+    else:
+        icon_path = Path(__file__).resolve().parent / "assets" / "icon.png"
+    if icon_path.is_file():
+        app.setWindowIcon(QIcon(str(icon_path)))
 
     # 3) 装配：设置（会按持久化的日志等级重配日志）与主题
     from gui.app_context import AppContext

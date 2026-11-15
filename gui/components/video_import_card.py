@@ -79,8 +79,10 @@ class VideoImportCard(QWidget):
         buttons.addStretch(1)
 
         grid = QGridLayout()
-        grid.setHorizontalSpacing(16)
+        grid.setHorizontalSpacing(24)
         grid.setVerticalSpacing(4)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
         self._info_values: dict[str, QLabel] = {}
         for index, (key, title) in enumerate([
             ("file", self.tr("文件名")), ("size", self.tr("文件大小")),
@@ -91,6 +93,7 @@ class VideoImportCard(QWidget):
             title_label = QLabel(title)
             title_label.setObjectName("muted")
             value_label = QLabel("—")
+            value_label.setWordWrap(False)  # 长文件名截断显示，不换行错位
             grid.addWidget(title_label, row * 2, col)
             grid.addWidget(value_label, row * 2 + 1, col)
             self._info_values[key] = value_label

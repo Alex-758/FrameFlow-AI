@@ -20,13 +20,7 @@ class FrameBatch:
     source_height: int
 
     def __post_init__(self) -> None:
-        if self.frames:
-            expected = (self.source_height, self.source_width, 3)
-            for i, frame in enumerate(self.frames):
-                if frame.shape != expected:
-                    raise ValueError(
-                        f"第 {i} 帧尺寸 {frame.shape} 与批次声明 {expected} 不符"
-                    )
+        pass  # 输入帧由读取器保证尺寸；输出帧尺寸由引擎声明（如超分 ×N），此处不做强校验
 
 
 class BaseEngine(ABC):
@@ -35,11 +29,26 @@ class BaseEngine(ABC):
     engine_id: str = "base"
     display_name: str = "未命名引擎"
     description: str = ""
-    # 输出帧数 / 输入帧数：插帧类引擎 > 1；阶段 3 管线仅支持 1:1
-    output_frames_per_input: int = 1
+    # 帧模式："1:1"（逐帧，输入输出一一对应）或
+    # "pair_interpolate"（时序插帧：process_pair 返回两帧间的中间帧序列）
+    frame_mode: str = "1:1"
+    default_scale: int = 1   # 引擎默认输出倍率（UI 的分辨率选项据此构建）
     needs_gpu: bool = True
     # 批次边界暂停：默认支持；引擎若不支持，任务面板将禁用暂停按钮并说明
     supports_pause: bool = True
+
+    def configure(self, params: dict) -> None:
+        """任务启动前由管线注入引擎参数（倍率/降噪强度/ensemble 等）。默认忽略。"""
+        return None
+
+    def process_pair(
+        self, prev_bgr: "np.ndarray", cur_bgr: "np.ndarray", times: list[float]
+    ) -> list["np.ndarray"]:
+        """插帧模式：返回 prev/cur 之间按 times（0<t<1）生成的中间帧（BGR uint8）。
+
+        仅 frame_mode == "pair_interpolate" 的引擎需要实现。
+        """
+        raise NotImplementedError(f"{self.engine_id} 不支持插帧模式")
 
     @abstractmethod
     def load_model(self, model_dir: Path | None = None) -> None:
@@ -49,9 +58,9 @@ class BaseEngine(ABC):
     def unload_model(self) -> None:
         """卸载模型并释放资源（显存/内存）。"""
 
-    @abstractmethod
     def process_batch(self, batch: FrameBatch) -> FrameBatch:
-        """处理一个批次；输出帧数必须符合 output_frames_per_input 约定。"""
+        """逐帧处理一个批次（frame_mode == "1:1" 的引擎必须实现）。"""
+        raise NotImplementedError(f"{self.engine_id} 不支持逐帧批处理（frame_mode={self.frame_mode}）")
 
     @abstractmethod
     def get_model_info(self) -> dict:

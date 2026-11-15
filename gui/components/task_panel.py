@@ -43,6 +43,7 @@ class TaskPanel(QWidget):
         self._start_ready = False
         self._engine: BaseEngine | None = None
         self._current_state = "idle"
+        self._task_base_name = ""
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -68,7 +69,7 @@ class TaskPanel(QWidget):
         layout.addWidget(self.progress)
 
         stats = QGridLayout()
-        stats.setHorizontalSpacing(24)
+        stats.setHorizontalSpacing(20)
         stats.setVerticalSpacing(4)
         self._stat_labels: dict[str, QLabel] = {}
         for column, (key, title) in enumerate([
@@ -82,6 +83,7 @@ class TaskPanel(QWidget):
             title_label = QLabel(title)
             title_label.setObjectName("muted")
             value_label = QLabel("—")
+            value_label.setWordWrap(False)
             stats.addWidget(title_label, 0, column)
             stats.addWidget(value_label, 1, column)
             self._stat_labels[key] = value_label
@@ -119,6 +121,7 @@ class TaskPanel(QWidget):
 
     # ---- 公共 ----
     def set_task_info(self, name: str) -> None:
+        self._task_base_name = name
         self.task_name.setText(self.tr("当前任务：") + name)
         self.output_path_label.clear()
 
@@ -138,6 +141,10 @@ class TaskPanel(QWidget):
 
     def update_progress(self, data: dict) -> None:
         self.progress.setValue(int(data.get("percent", 0)))
+        pass_label = data.get("pass_label")
+        if pass_label:
+            self.task_name.setText(self.tr("当前任务：") + (self._task_base_name or "")
+                                   + self.tr(f"　[{pass_label}]"))
         self._stat_labels["frames"].setText(str(data.get("frames_done", 0)))
         self._stat_labels["total"].setText(str(data.get("frames_total", 0)) or "—")
         self._stat_labels["speed"].setText(f"{data.get('speed_fps', 0):.1f} 帧/秒")

@@ -33,6 +33,7 @@ def build() -> int:
         "--windowed",                # GUI 应用，不弹控制台
         "--add-data", f"config/defaults.json{sep}config",
         "--add-data", f"models/model_registry.json{sep}models",
+        "--add-data", f"assets/icon.png{sep}assets",
         "--add-data", f"gui/styles/light.qss{sep}gui/styles",
         "--add-data", f"gui/styles/dark.qss{sep}gui/styles",
         "--hidden-import", "PySide6.QtMultimedia",

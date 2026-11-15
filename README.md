@@ -43,13 +43,26 @@
 - ✅ `tools/build_exe.py`：PyInstaller onedir 打包（配置/注册表/主题随包 + FFmpeg 随包复制）
 - ✅ `--smoke` 冒烟模式（EXE 启动 2.5 秒自检退出）
 
+## 真实 AI 引擎（阶段 5 已接入，GPU 实测）
+
+| 引擎 | 状态 | 实测（RTX 3050 4GB） |
+|---|---|---|
+| Real-ESRGAN x4plus（RRDBNet，fp16 + tile） | ✅ 已接入 | 320x240→1280x960 全程 65.7s（约 0.9 帧/秒输出） |
+| realesr-animevideov3（SRVGG，x2/x3/x4） | ✅ 已接入 | 权重加载验证通过 |
+| general-x4v3（含降噪权重插值） | ✅ 已接入 | 降噪强度 0~100% 联动 |
+| 4x-UltraSharp（ESRGAN 键名重映射） | ✅ 已接入 | 老键名自动转换 |
+| RIFE v4.26（timestep 任意倍率） | ✅ 已接入 | ×2 插帧 108 帧/秒输出 |
+| 超分→插帧链（两遍扫描，中间近无损） | ✅ 已接入 | 端到端通过 |
+
+权重键名均与官方发布文件逐一验证（x4plus 702 键、RIFE 158 键等）。
+AI 层依赖（torch cu121 约 2.4GB）见 requirements-ai.txt；未安装时引擎如实不可用。
+
 ## 尚未实现（如实标注）
 
 | 项 | 状态 |
 |---|---|
-| Real-ESRGAN / RIFE 真实 AI 引擎（torch 推理） | 阶段 5 后续：模型文件已就绪（D:\Video Models），接口已定 |
-| 超分 + 插帧引擎链 | 待 AI 引擎落地后启用（界面已标注） |
 | 模型下载器（多源+断点续传）/ TensorRT 本机编译 | 下载通道已验证（见 D:\Video Models\MANIFEST.md） |
+| 增强强度 / 锐化强度滑块 | 预留参数（当前引擎不含，界面如实标注） |
 
 ## 运行
 

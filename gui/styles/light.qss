@@ -198,3 +198,15 @@ QLabel#thumbnailCard {
     color: #667085;
 }
 QVideoWidget { background-color: #10141b; border-radius: 8px; }
+
+/* ---------- R1 修复：控件最小高度 / 禁用滑块灰化 ---------- */
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { min-height: 24px; }
+QPushButton { min-height: 24px; }
+QCheckBox { min-height: 22px; }
+
+/* Qt 文档规定顺序：::sub-control 在 :state 之前，顺序颠倒会静默失效 */
+QSlider::groove:horizontal:disabled { background-color: #e2e6ed; }
+QSlider::sub-page:horizontal:disabled { background-color: #c4cdd9; }
+QSlider::handle:horizontal:disabled {
+    background-color: #e8ebf0; border-color: #9aa3b0;
+}

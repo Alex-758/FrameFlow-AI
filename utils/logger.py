@@ -87,3 +87,10 @@ def setup_logging(level: str = "INFO", force: bool = False) -> Path:
 
 def get_logger(name: str) -> logging.Logger:
     return logging.getLogger(name)
+
+
+def set_log_level(level: str) -> None:
+    """运行时调整日志级别（设置页即时生效；文件与控制台 handler 同步过滤）。"""
+    logging.getLogger("frameflow").setLevel(
+        getattr(logging, level.upper(), logging.INFO)
+    )

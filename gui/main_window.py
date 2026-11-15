@@ -129,7 +129,11 @@ class MainWindow(QMainWindow):
         self._monitor.start()
 
     def closeEvent(self, event) -> None:  # noqa: N802
-        # 阶段 3 起此处将先确认运行中的任务；当前无后台任务，直接优雅退出
+        # 停预览播放器（释放源文件句柄）；阶段 3 起此处将先确认运行中的任务
+        try:
+            self.process_page._preview.stop_and_release()
+        except Exception:
+            pass
         self._monitor.stop()
         from utils.logger import get_logger
 

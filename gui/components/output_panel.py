@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFormLayout,
+    QHBoxLayout,
     QGroupBox,
     QLabel,
     QLineEdit,
@@ -33,17 +34,20 @@ class OutputPanel(QWidget):
         form = QFormLayout()
         form.setSpacing(8)
 
-        # 输出目录（真实持久化）
+        # 输出目录（真实持久化）：输入框 + 浏览按钮水平一行
         self.dir_edit = QLineEdit(settings.get_str("output.directory"))
         self.dir_edit.setPlaceholderText(self.tr("留空则使用项目 output 目录"))
+        self.dir_edit.setMinimumHeight(30)
         browse_btn = QPushButton(self.tr("浏览…"))
+        browse_btn.setFixedWidth(88)
+        browse_btn.setMinimumHeight(30)
         browse_btn.clicked.connect(self._browse_dir)
         dir_row = QWidget()
-        dir_layout = QVBoxLayout(dir_row)
+        dir_layout = QHBoxLayout(dir_row)
         dir_layout.setContentsMargins(0, 0, 0, 0)
-        dir_layout.setSpacing(4)
-        dir_layout.addWidget(self.dir_edit)
-        dir_layout.addWidget(browse_btn)
+        dir_layout.setSpacing(8)
+        dir_layout.addWidget(self.dir_edit, 1)
+        dir_layout.addWidget(browse_btn, 0)
         self.dir_edit.editingFinished.connect(self._save_dir)
 
         # 输出文件名
@@ -99,10 +103,14 @@ class OutputPanel(QWidget):
         layout.addWidget(self.size_label)
 
     # ---- 输出路径构建（阶段 3 任务提交用）----
-    def build_output_path(self, source_path) -> Path:
-        """根据当前设置构建输出路径：<源文件名>_<文件名模板>.<格式>。"""
+    def build_output_path(self, source_path, scale_hint: int | None = None) -> Path:
+        """根据当前设置构建输出路径：<源文件名>_<模板>[倍率].<格式>。"""
         directory = self.dir_edit.text().strip() or str(self._ctx.output_dir)
-        base = f"{safe_filename(source_path.stem)}_{safe_filename(self.name_edit.text().strip() or 'enhanced')}"
+        suffix_tag = f"_x{scale_hint}" if scale_hint and scale_hint > 1 else ""
+        base = (
+            f"{safe_filename(source_path.stem)}_"
+            f"{safe_filename(self.name_edit.text().strip() or 'enhanced')}{suffix_tag}"
+        )
         return Path(directory) / f"{base}.{self.format_combo.currentText()}"
 
     def set_estimate(self, text: str) -> None:
